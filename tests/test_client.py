@@ -67,3 +67,11 @@ async def test_errors_never_leak_key_or_evidence(respx_mock):
     with pytest.raises(DecisionError) as e:
         await decide(CFG, REQ)
     assert "sk-x" not in str(e.value) and "charged twice" not in str(e.value)
+
+
+async def test_redirect_is_reported_not_followed(respx_mock):
+    respx_mock.post(CFG.endpoint()).respond(302, headers={"Location": "https://elsewhere.example/v1/decisions"})
+    other = respx_mock.post("https://elsewhere.example/v1/decisions")
+    with pytest.raises(DecisionError, match="openai returned 302: Found"):
+        await decide(CFG, REQ)
+    assert not other.called

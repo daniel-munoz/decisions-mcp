@@ -49,7 +49,7 @@ async def decide(config: Config, req: DecideRequest, *, client: httpx.AsyncClien
         if owns_client:
             await http.aclose()
 
-    if response.status_code >= 400:
+    if not response.is_success:
         raise DecisionError(f"{config.provider} returned {response.status_code}: {_provider_message(response)}")
 
     try:
