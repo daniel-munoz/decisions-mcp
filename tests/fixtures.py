@@ -30,3 +30,16 @@ OPENAI_RESP = {
     ],
     "usage": {"input_tokens": 162, "input_tokens_details": {"cached_tokens": 0}},
 }
+
+JEV_RESP = {
+    "model": "typesafe/jev-1.14-20261101",
+    "answers": {
+        "is_complaint": {"type": "noul", "noul": 0.95},
+        "topic": {"type": "choice", "choice": "billing", "confidence": 0.9,
+                  "probabilities": {"billing": 0.93, "delivery": 0.02, "account": 0.05}},
+        "urgency": {"type": "score", "score": 1.1, "confidence": 0.55,
+                    "probabilities": {"0": 0.1, "1": 0.7, "2": 0.2},
+                    "legend": {"0": "low", "1": "medium", "2": "high"}},
+    },
+    "usage": {"input_tokens": 162, "output_tokens": 0, "cost": 0.00002},
+}
