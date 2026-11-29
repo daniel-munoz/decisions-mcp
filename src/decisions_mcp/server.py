@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from typing import Annotated, Any
 
@@ -68,7 +69,18 @@ depends on.\
 
 CONFIG: Config | ConfigError | None = None
 
-mcp = MCPServer("decisions", instructions=INSTRUCTIONS)
+# WARNING keeps the SDK from logging tool-error text and httpx from logging every request.
+mcp = MCPServer("decisions", instructions=INSTRUCTIONS, log_level="WARNING")
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
+def _describe(exc: ValidationError) -> str:
+    """Validation problems by location only; never echo the caller's values."""
+    parts = [
+        f"{'.'.join(str(x) for x in err['loc']) or 'request'}: {err['msg']}"
+        for err in exc.errors(include_input=False, include_url=False)
+    ]
+    return "; ".join(parts)
 
 
 def current_config() -> Config:
@@ -92,7 +104,7 @@ async def decide(
     try:
         req = DecideRequest(evidence=evidence, questions=questions)
     except ValidationError as exc:
-        raise ToolError(f"invalid request: {exc}") from None
+        raise ToolError(f"invalid request: {_describe(exc)}") from exc
     try:
         return await run_decide(config, req)
     except DecisionError as exc:

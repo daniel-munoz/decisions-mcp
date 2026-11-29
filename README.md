@@ -18,7 +18,8 @@ Any gateway that speaks the OpenAI `/v1/decisions` format (for example an
 internal LLM gateway) works with the `openai` provider.
 
 **Data only goes to the base URL you configure.** There is no default URL and
-no fallback to another provider. Nothing is logged.
+no fallback to another provider. The server never logs evidence, questions,
+answers or the API key.
 
 ## Install
 

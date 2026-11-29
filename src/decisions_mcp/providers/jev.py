@@ -46,13 +46,14 @@ def build_request(req: DecideRequest, model: str) -> dict[str, Any]:
 
 
 def _score_probabilities(raw: dict[str, Any], q: ScoreQuestion) -> dict[str, float]:
+    """Jev keys score probabilities by 0-based level index, in the order we sent the levels."""
     labels = [lv.label for lv in q.levels]
     out: dict[str, float] = {}
     for key, p in (raw.get("probabilities") or {}).items():
-        if key in labels:
-            out[key] = p
-        else:
-            out[labels[int(key)]] = p
+        index = int(key)
+        if not 0 <= index < len(labels):
+            raise ResponseShapeError("unexpected response shape")
+        out[labels[index]] = p
     return out
 
 

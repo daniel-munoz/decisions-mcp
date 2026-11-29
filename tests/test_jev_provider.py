@@ -79,3 +79,22 @@ def test_missing_answer_names_question():
 def test_garbage_shape():
     with pytest.raises(ResponseShapeError):
         jev.parse_response({"answers": ["nope"]}, REQ)
+
+
+def test_numeric_score_labels_map_by_index():
+    q = {"name": "rating", "type": "score", "instructions": "Rate it.",
+         "levels": [{"label": str(i)} for i in range(1, 6)]}
+    req = DecideRequest(evidence="x", questions=[q])
+    resp = {"answers": {"rating": {"type": "score", "score": 0.2,
+                                   "probabilities": {"0": 0.9, "1": 0.05, "2": 0.03, "3": 0.01, "4": 0.01}}}}
+    answer = jev.parse_response(resp, req)["answers"]["rating"]
+    assert answer["probabilities"] == {"1": 0.9, "2": 0.05, "3": 0.03, "4": 0.01, "5": 0.01}
+    assert answer["label"] == "1"
+
+
+@pytest.mark.parametrize("key", ["-1", "3", "high"])
+def test_out_of_range_score_index_is_shape_error(key):
+    resp = copy.deepcopy(JEV_RESP)
+    resp["answers"]["urgency"]["probabilities"] = {key: 1.0}
+    with pytest.raises(ResponseShapeError):
+        jev.parse_response(resp, REQ)
