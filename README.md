@@ -1,5 +1,7 @@
 # decisions-mcp
 
+<!-- mcp-name: io.github.daniel-munoz/decisions-mcp -->
+
 An MCP server that gives Claude Code a `decide` tool for quick, cheap
 decisions that need no text generation: picking the next state of a workflow
 from a known set of transitions, estimating how likely a claim is given some
@@ -23,12 +25,17 @@ answers or the API key.
 
 ## Install
 
-Requires Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/) (it fetches Python ≥ 3.11 if needed).
+The package is on PyPI, so Claude Code can run it straight from there with
+`uvx decisions-mcp`; nothing to clone. To run from a checkout instead:
 
 ```sh
-git clone <this repo> decisions && cd decisions
+git clone https://github.com/daniel-munoz/decisions-mcp.git && cd decisions-mcp
 uv sync
 ```
+
+and use `uv run --directory /path/to/decisions-mcp decisions-mcp` as the command
+in the examples below.
 
 ## Configure
 
@@ -55,7 +62,7 @@ claude mcp add decisions --scope user \
   -e DECISIONS_PROVIDER=openai \
   -e DECISIONS_BASE_URL=https://llm-gateway.internal.example/v1 \
   -e DECISIONS_API_KEY="$LLM_GATEWAY_API_KEY" \
-  -- uv run --directory /path/to/decisions decisions-mcp
+  -- uvx decisions-mcp
 ```
 
 OpenAI:
@@ -65,7 +72,7 @@ claude mcp add decisions --scope user \
   -e DECISIONS_PROVIDER=openai \
   -e DECISIONS_BASE_URL=https://api.openai.com/v1 \
   -e DECISIONS_API_KEY="$OPENAI_API_KEY" \
-  -- uv run --directory /path/to/decisions decisions-mcp
+  -- uvx decisions-mcp
 ```
 
 Jev, TypeSafe's native API:
@@ -76,17 +83,17 @@ claude mcp add decisions --scope user \
   -e DECISIONS_BASE_URL=https://api.typesafe.ai/v1/systemone \
   -e DECISIONS_MODEL=jev-latest \
   -e DECISIONS_API_KEY="$JEV_API_KEY" \
-  -- uv run --directory /path/to/decisions decisions-mcp
+  -- uvx decisions-mcp
 ```
 
-Jev via OpenRouter:
+Jev via OpenRouter (not yet tested against the live service):
 
 ```sh
 claude mcp add decisions --scope user \
   -e DECISIONS_PROVIDER=jev \
   -e DECISIONS_BASE_URL=https://openrouter.ai/api \
   -e DECISIONS_API_KEY="$OPENROUTER_API_KEY" \
-  -- uv run --directory /path/to/decisions decisions-mcp
+  -- uvx decisions-mcp
 ```
 
 ## The `decide` tool
@@ -121,3 +128,7 @@ uv run python scripts/smoke.py   # one real call to the configured provider
 ```
 
 Design and plan: `docs/superpowers/specs/` and `docs/superpowers/plans/`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

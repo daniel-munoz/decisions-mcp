@@ -1,0 +1,33 @@
+# Fails on a known vulnerability in the runtime dependencies (the ones installed for users).
+# Advisories can appear against an unchanged lockfile, so this also runs weekly on main: a new
+# one shows up there rather than first failing an unrelated pull request.
+
+name: Audit
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10
+
+    - name: Export locked runtime dependencies
+      run: uv export --locked --no-dev --no-emit-project --format requirements-txt -o requirements.txt
+
+    - name: Audit runtime dependencies
+      run: uvx pip-audit --strict --disable-pip --no-deps -r requirements.txt

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.daniel-munoz/decisions-mcp",
+  "description": "Cheap, fast typed decisions (yes/no, choice, score) for agents via decision-model APIs",
+  "repository": {
+    "url": "https://github.com/daniel-munoz/decisions-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "decisions-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DECISIONS_PROVIDER",
+          "description": "Request format: openai (OpenAI Decisions API or any compatible gateway) or jev (TypeSafe Jev, native or via OpenRouter).",
+          "isRequired": true,
+          "isSecret": false,
+          "format": "string",
+          "choices": ["openai", "jev"]
+        },
+        {
+          "name": "DECISIONS_BASE_URL",
+          "description": "Where requests go. No default. e.g. https://api.openai.com/v1, https://api.typesafe.ai/v1/systemone or https://openrouter.ai/api.",
+          "isRequired": true,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "DECISIONS_API_KEY",
+          "description": "API key for the configured provider, sent as a bearer token.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "DECISIONS_MODEL",
+          "description": "Optional. Defaults to gpt-6-luna (openai) or typesafe/jev-1.14 (jev). Use jev-latest for TypeSafe's native API.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "DECISIONS_TIMEOUT_SECONDS",
+          "description": "Optional. Request timeout in seconds. Defaults to 30.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "number"
+        }
+      ]
+    }
+  ]
+}

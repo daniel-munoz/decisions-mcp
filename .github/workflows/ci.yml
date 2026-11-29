@@ -1,0 +1,54 @@
+# Runs the test suite on every supported Python, builds the package, and checks
+# that the installed entry point starts cleanly over stdio.
+
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest ]
+        python-version: [ "3.11", "3.12", "3.13" ]
+        include:
+          # Claude Code runs on macOS and Windows too; the server must start there.
+          - os: macos-latest
+            python-version: "3.13"
+          - os: windows-latest
+            python-version: "3.13"
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10
+      with:
+        python-version: ${{ matrix.python-version }}
+        enable-cache: true
+
+    - name: Install
+      run: uv sync --locked
+
+    - name: Test
+      run: uv run pytest -q
+
+    - name: Build
+      run: uv build
+
+    - name: Server starts and exits cleanly on EOF
+      shell: bash
+      env:
+        DECISIONS_PROVIDER: openai
+        DECISIONS_BASE_URL: http://127.0.0.1:9/v1
+        DECISIONS_API_KEY: ci-placeholder
+      run: uv run decisions-mcp < /dev/null

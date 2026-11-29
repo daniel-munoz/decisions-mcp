@@ -1,0 +1,112 @@
+# Publishes a release when a v* tag is pushed:
+#   1. PyPI: the `decisions-mcp` package, via trusted publishing (with attestations).
+#   2. MCP registry: server.json as io.github.daniel-munoz/decisions-mcp.
+#
+# Both steps are idempotent, so a failed release can be finished by running this workflow by hand
+# (Actions → Publish → Run workflow, with the tag): a version already on PyPI is skipped.
+#
+# Auth uses GitHub OIDC throughout, so no secrets are needed:
+#   - PyPI: a trusted publisher configured on pypi.org for this repo, publish.yml and the
+#     `release` environment.
+#   - MCP registry: mcp-publisher's github-oidc login, which proves this runs in daniel-munoz/...
+#     The registry verifies PyPI ownership through the `mcp-name:` line in README.md.
+
+name: Publish
+
+on:
+  push:
+    tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to (re)publish, e.g. v1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write   # PyPI trusted publishing, and mcp-publisher github-oidc login
+
+env:
+  MCP_PUBLISHER_VERSION: v1.8.21
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ env.RELEASE_TAG }}
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10
+      with:
+        python-version: "3.13"
+
+    - name: Check tag matches package and server.json versions
+      id: meta
+      run: |
+        read -r name version server_version <<< "$(python3 -c '
+        import json, tomllib
+        p = tomllib.load(open("pyproject.toml", "rb"))["project"]
+        print(p["name"], p["version"], json.load(open("server.json"))["version"])')"
+        if [ "${RELEASE_TAG}" != "v${version}" ]; then
+          echo "::error::tag ${RELEASE_TAG} does not match pyproject.toml version ${version}"
+          exit 1
+        fi
+        if [ "${server_version}" != "${version}" ]; then
+          echo "::error::server.json version ${server_version} does not match pyproject.toml version ${version}"
+          exit 1
+        fi
+        echo "name=${name}" >> "$GITHUB_OUTPUT"
+        echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+    - name: Check whether this version is already on PyPI
+      id: pypi
+      run: |
+        status="$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/${{ steps.meta.outputs.name }}/${{ steps.meta.outputs.version }}/json")"
+        if [ "${status}" = "200" ]; then
+          echo "::notice::${{ steps.meta.outputs.name }} ${{ steps.meta.outputs.version }} is already on PyPI; skipping PyPI publish"
+          echo "published=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "published=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Test
+      if: steps.pypi.outputs.published != 'true'
+      run: |
+        uv sync --locked
+        uv run pytest -q
+
+    - name: Build
+      if: steps.pypi.outputs.published != 'true'
+      run: uv build
+
+    - name: Publish to PyPI
+      if: steps.pypi.outputs.published != 'true'
+      uses: pypa/gh-action-pypi-publish@release/v1
+
+    - name: Install mcp-publisher
+      run: |
+        curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" \
+          | tar xz mcp-publisher
+
+    # The registry checks the version and the README's mcp-name line against PyPI, which can lag a
+    # fresh upload by a few minutes. Retry for ~10.
+    - name: Publish to MCP registry
+      run: |
+        server_name="$(python3 -c 'import json; print(json.load(open("server.json"))["name"])')"
+        status="$(curl -s -o /dev/null -w '%{http_code}' "https://registry.modelcontextprotocol.io/v0/servers/${server_name/\//%2F}/versions/${{ steps.meta.outputs.version }}")"
+        if [ "${status}" = "200" ]; then
+          echo "::notice::${server_name} ${{ steps.meta.outputs.version }} is already in the MCP registry; nothing to do"
+          exit 0
+        fi
+        ./mcp-publisher login github-oidc
+        for attempt in $(seq 1 20); do
+          ./mcp-publisher publish && exit 0
+          echo "attempt ${attempt}/20 failed; retrying in 30s"
+          sleep 30
+        done
+        exit 1

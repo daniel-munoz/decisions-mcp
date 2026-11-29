@@ -4,11 +4,28 @@ version = "0.1.0"
 description = "MCP server exposing a `decide` tool backed by OpenAI Decisions or TypeSafe Jev"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Daniel Munoz" }]
+keywords = ["mcp", "model-context-protocol", "claude", "decisions", "classification"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+]
 dependencies = [
     "mcp>=2.3,<3",
     "httpx>=0.27",
     "pydantic>=2.7",
 ]
+
+[project.urls]
+Homepage = "https://github.com/daniel-munoz/decisions-mcp"
+Issues = "https://github.com/daniel-munoz/decisions-mcp/issues"
 
 [project.scripts]
 decisions-mcp = "decisions_mcp.server:main"
