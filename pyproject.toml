@@ -1,6 +1,6 @@
 [project]
 name = "decisions-mcp"
-version = "0.1.0"
+version = "1.0.0"
 description = "MCP server exposing a `decide` tool backed by OpenAI Decisions or TypeSafe Jev"
 readme = "README.md"
 requires-python = ">=3.11"
