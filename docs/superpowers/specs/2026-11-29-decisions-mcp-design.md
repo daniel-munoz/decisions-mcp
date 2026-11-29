@@ -198,7 +198,10 @@ curl https://llm-gateway.internal.example/v1/decisions \
 
 - Request: `{ model, input, questions }`. Questions pass through as-is.
   - string evidence → `input: "<string>"`.
-  - object evidence → `input: [{ "role": "user", "content": [ { "type": "input_json", "data": <obj> } ] }]`.
+  - object evidence → `input: "<JSON text of the object>"`. (Originally an
+    `input_json` message part; changed after a live test showed the
+    LiteLLM-based internal gateway only accepts `input_text`/`input_image`
+    parts. Plain JSON text works on every OpenAI-format endpoint.)
 - Response: `answers[]` → keyed by `name`; predicate `probability`;
   choice `probabilities[{value, probability}]` → map; score
   `probabilities[{value, label, probability}]` → map by label; refusal kept.

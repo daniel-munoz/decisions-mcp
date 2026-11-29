@@ -17,10 +17,10 @@ def test_build_request_string_evidence_matches_curl():
     assert body == {"model": "gpt-6-luna", "input": CURL_EVIDENCE, "questions": CURL_QS}
 
 
-def test_build_request_object_evidence():
-    r = DecideRequest(evidence={"a": 1}, questions=CURL_QS[:1])
-    assert openai.build_request(r, "m")["input"] == [
-        {"role": "user", "content": [{"type": "input_json", "data": {"a": 1}}]}]
+def test_build_request_object_evidence_sent_as_json_text():
+    # The internal LiteLLM gateway rejects `input_json` parts, so objects go as JSON text.
+    r = DecideRequest(evidence={"a": 1, "facts": ["x"]}, questions=CURL_QS[:1])
+    assert openai.build_request(r, "m")["input"] == '{"a": 1, "facts": ["x"]}'
 
 
 def test_parse_response():

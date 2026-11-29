@@ -1,10 +1,15 @@
 """OpenAI Decisions API format (POST {base}/decisions).
 
 Reference: https://developers.openai.com/api/docs/guides/decisions
+
+Object evidence is sent as JSON text, not an `input_json` part: LiteLLM-based
+gateways (verified 2026-11-29 against the internal gateway) only accept
+`input_text`/`input_image` parts, and a plain string works everywhere.
 """
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from . import ResponseShapeError
@@ -13,10 +18,7 @@ from ..models import DecideRequest
 
 
 def build_request(req: DecideRequest, model: str) -> dict[str, Any]:
-    if isinstance(req.evidence, str):
-        input_: Any = req.evidence
-    else:
-        input_ = [{"role": "user", "content": [{"type": "input_json", "data": req.evidence}]}]
+    input_ = req.evidence if isinstance(req.evidence, str) else json.dumps(req.evidence, ensure_ascii=False)
     return {
         "model": model,
         "input": input_,
