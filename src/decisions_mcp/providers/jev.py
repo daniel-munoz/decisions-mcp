@@ -1,4 +1,6 @@
-"""TypeSafe Jev format via OpenRouter (POST {base}/alpha/decisions).
+"""TypeSafe Jev format: native (POST https://api.typesafe.ai/v1/systemone) or via
+OpenRouter (POST {base}/alpha/decisions). Both use the same body; verified live
+against the native API on 2026-11-29 (model jev-latest -> jev-1.14.0).
 
 Verified 2026-11-29 against
 https://openrouter.ai/docs/api/api-reference/alphadecisions/submit-a-decisions-request.md:

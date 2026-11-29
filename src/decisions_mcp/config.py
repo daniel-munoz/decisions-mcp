@@ -14,6 +14,11 @@ Provider = Literal["openai", "jev"]
 
 DEFAULT_MODELS: dict[str, str] = {"openai": "gpt-6-luna", "jev": "typesafe/jev-1.14"}
 ENDPOINT_PATHS: dict[str, str] = {"openai": "/decisions", "jev": "/alpha/decisions"}
+# Full endpoint suffixes accepted as-is in DECISIONS_BASE_URL (e.g. TypeSafe's native API).
+FULL_ENDPOINT_SUFFIXES: dict[str, tuple[str, ...]] = {
+    "openai": ("/decisions",),
+    "jev": ("/alpha/decisions", "/v1/systemone"),
+}
 DEFAULT_TIMEOUT = 30.0
 
 
@@ -30,10 +35,9 @@ class Config:
     timeout: float
 
     def endpoint(self) -> str:
-        path = ENDPOINT_PATHS[self.provider]
-        if self.base_url.endswith(path):
+        if self.base_url.endswith(FULL_ENDPOINT_SUFFIXES[self.provider]):
             return self.base_url
-        return self.base_url + path
+        return self.base_url + ENDPOINT_PATHS[self.provider]
 
 
 def _required(env: Mapping[str, str], name: str) -> str:

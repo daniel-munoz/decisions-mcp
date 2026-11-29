@@ -12,7 +12,7 @@ Two backends are supported:
 | Provider | Format | Endpoint |
 |----------|--------|----------|
 | `openai` | [OpenAI Decisions API](https://developers.openai.com/api/docs/guides/decisions) | `{base}/decisions` |
-| `jev` | TypeSafe Jev via [OpenRouter](https://openrouter.ai/docs/guides/community/jev) | `{base}/alpha/decisions` |
+| `jev` | TypeSafe Jev, [native](https://docs.typesafe.ai/api) or via [OpenRouter](https://openrouter.ai/docs/guides/community/jev) | `https://api.typesafe.ai/v1/systemone` (given in full) or `{base}/alpha/decisions` |
 
 Any gateway that speaks the OpenAI `/v1/decisions` format (for example an
 internal LLM gateway) works with the `openai` provider.
@@ -38,9 +38,9 @@ the API key out of anything you commit):
 | Variable | Required | Meaning |
 |----------|----------|---------|
 | `DECISIONS_PROVIDER` | yes | `openai` or `jev` |
-| `DECISIONS_BASE_URL` | yes | No default. e.g. `https://api.openai.com/v1`, `https://openrouter.ai/api` |
+| `DECISIONS_BASE_URL` | yes | No default. e.g. `https://api.openai.com/v1`, `https://api.typesafe.ai/v1/systemone`, `https://openrouter.ai/api` |
 | `DECISIONS_API_KEY` | yes | Sent as `Authorization: Bearer <key>` |
-| `DECISIONS_MODEL` | no | Default `gpt-6-luna` (openai) or `typesafe/jev-1.14` (jev) |
+| `DECISIONS_MODEL` | no | Default `gpt-6-luna` (openai) or `typesafe/jev-1.14` (jev, OpenRouter naming). Set `jev-latest` for TypeSafe's native API |
 | `DECISIONS_TIMEOUT_SECONDS` | no | Default `30` |
 
 If the configuration is missing or invalid, the server still starts and the
@@ -65,6 +65,17 @@ claude mcp add decisions --scope user \
   -e DECISIONS_PROVIDER=openai \
   -e DECISIONS_BASE_URL=https://api.openai.com/v1 \
   -e DECISIONS_API_KEY="$OPENAI_API_KEY" \
+  -- uv run --directory /path/to/decisions decisions-mcp
+```
+
+Jev, TypeSafe's native API:
+
+```sh
+claude mcp add decisions --scope user \
+  -e DECISIONS_PROVIDER=jev \
+  -e DECISIONS_BASE_URL=https://api.typesafe.ai/v1/systemone \
+  -e DECISIONS_MODEL=jev-latest \
+  -e DECISIONS_API_KEY="$JEV_API_KEY" \
   -- uv run --directory /path/to/decisions decisions-mcp
 ```
 

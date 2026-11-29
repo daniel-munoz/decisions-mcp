@@ -24,10 +24,28 @@ class DecisionError(Exception):
 
 
 def _provider_message(response: httpx.Response) -> str:
+    """The provider's own short error text: OpenAI-style `error.message` or FastAPI-style `detail`.
+
+    For `detail` lists only location and message are used; their `input` echoes our request.
+    """
     try:
-        message = response.json()["error"]["message"]
-    except Exception:
-        message = None
+        data = response.json()
+    except ValueError:
+        data = None
+    message: Any = None
+    if isinstance(data, dict):
+        error, detail = data.get("error"), data.get("detail")
+        if isinstance(error, dict):
+            message = error.get("message")
+        elif isinstance(detail, str):
+            message = detail
+        elif isinstance(detail, dict):
+            message = detail.get("message")
+        elif isinstance(detail, list):
+            message = "; ".join(
+                f"{'.'.join(str(x) for x in d.get('loc', []))}: {d.get('msg', '')}".lstrip(": ")
+                for d in detail if isinstance(d, dict)
+            )
     if isinstance(message, str) and message.strip():
         return message.strip()[:MAX_PROVIDER_MESSAGE]
     return response.reason_phrase or "error"

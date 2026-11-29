@@ -91,7 +91,9 @@ which pydantic makes short and testable.
 
 Endpoint = base URL (trailing slash stripped) + path:
 - openai: `{base}/decisions` → e.g. `https://llm-gateway.internal.example/v1/decisions`
-- jev: `{base}/alpha/decisions` → `https://openrouter.ai/api/alpha/decisions`
+- jev: `{base}/alpha/decisions` → `https://openrouter.ai/api/alpha/decisions`, or TypeSafe's
+  native `https://api.typesafe.ai/v1/systemone` given in full (same body; model `jev-latest`;
+  errors as `{"detail": ...}`). Added after a live test.
 
 Config is validated at startup; if invalid, the server still starts but
 `decide` returns a clear configuration error (so Claude Code shows something

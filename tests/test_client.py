@@ -75,3 +75,25 @@ async def test_redirect_is_reported_not_followed(respx_mock):
     with pytest.raises(DecisionError, match="openai returned 302: Found"):
         await decide(CFG, REQ)
     assert not other.called
+
+
+async def test_detail_string_error_message(respx_mock):
+    respx_mock.post(CFG.endpoint()).respond(400, json={"detail": "unknown model"})
+    with pytest.raises(DecisionError, match="openai returned 400: unknown model"):
+        await decide(CFG, REQ)
+
+
+async def test_detail_validation_list_uses_loc_and_msg_only(respx_mock):
+    respx_mock.post(CFG.endpoint()).respond(422, json={"detail": [
+        {"loc": ["body", "questions", "urgency", "score", "criteria"], "msg": "List should have at least 1 item",
+         "type": "too_short", "input": "SECRET-EVIDENCE"}]})
+    with pytest.raises(DecisionError) as e:
+        await decide(CFG, REQ)
+    assert str(e.value) == "openai returned 422: body.questions.urgency.score.criteria: List should have at least 1 item"
+
+
+async def test_detail_object_error_message(respx_mock):
+    respx_mock.post(CFG.endpoint()).respond(400, json={"detail": {"error_type": "api_usage_error",
+                                                                  "message": "Unknown model: no-such-model"}})
+    with pytest.raises(DecisionError, match="openai returned 400: Unknown model: no-such-model"):
+        await decide(CFG, REQ)

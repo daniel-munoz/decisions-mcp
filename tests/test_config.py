@@ -61,3 +61,8 @@ def test_error_never_contains_key():
     with pytest.raises(ConfigError) as e:
         load_config({**BASE, "DECISIONS_PROVIDER": "nope", "DECISIONS_API_KEY": "sk-secret"})
     assert "sk-secret" not in str(e.value)
+
+
+def test_jev_native_typesafe_endpoint_used_as_is():
+    c = load_config({**BASE, "DECISIONS_PROVIDER": "jev", "DECISIONS_BASE_URL": "https://api.typesafe.ai/v1/systemone"})
+    assert c.endpoint() == "https://api.typesafe.ai/v1/systemone"
