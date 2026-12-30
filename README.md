@@ -9,6 +9,7 @@
 [![Python ≥ 3.11](https://img.shields.io/badge/python-%E2%89%A53.11-3776AB.svg)](https://www.python.org)
 [![MCP](https://img.shields.io/badge/MCP-stdio-8A2BE2.svg)](https://modelcontextprotocol.io)
 [![M8ven Score](https://m8ven.ai/badge/mcp/daniel-munoz/decisions-mcp)](https://m8ven.ai/mcp/daniel-munoz/decisions-mcp?s=readme)
+[![decisions-mcp on Glama](https://glama.ai/mcp/servers/daniel-munoz/decisions-mcp/badges/score.svg)](https://glama.ai/mcp/servers/daniel-munoz/decisions-mcp)
 
 `decisions-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io)
 server with one tool, `decide`. Claude hands it some evidence and a few typed
