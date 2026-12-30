@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-11-29
+## [1.0.0] - Unreleased
 
 First release.
 
@@ -33,7 +33,7 @@ First release.
 - Readable errors for provider failures (`<provider> returned <status>:
   <message>`), timeouts, bad configuration and invalid questions.
 - `scripts/smoke.py` for a one-off live call against the configured provider.
-- Published to PyPI as `decisions-mcp` and to the MCP registry as
-  `io.github.daniel-munoz/decisions-mcp`.
+- Release workflow that publishes to PyPI as `decisions-mcp` and to the MCP
+  registry as `io.github.daniel-munoz/decisions-mcp`.
 
-[1.0.0]: https://github.com/daniel-munoz/decisions-mcp/releases/tag/v1.0.0
+[1.0.0]: https://github.com/daniel-munoz/decisions-mcp/commits/main

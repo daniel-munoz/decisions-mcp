@@ -1,4 +1,4 @@
-"""Run the company curl example through the configured provider.
+"""Send a few sample questions to the configured provider.
 
 Usage: DECISIONS_PROVIDER=... DECISIONS_BASE_URL=... DECISIONS_API_KEY=... uv run python scripts/smoke.py
 """
