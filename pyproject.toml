@@ -25,7 +25,9 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/daniel-munoz/decisions-mcp"
+Repository = "https://github.com/daniel-munoz/decisions-mcp"
 Issues = "https://github.com/daniel-munoz/decisions-mcp/issues"
+Changelog = "https://github.com/daniel-munoz/decisions-mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
 decisions-mcp = "decisions_mcp.server:main"
